@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" style="--accent:#15803d">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bank CSV Categorizer · Free Open-Source Calculator</title>
+<meta name="description" content="Drop in a bank CSV and get categorized spending in seconds. Nothing leaves your browser.">
+<meta property="og:title" content="Bank CSV Categorizer">
+<meta property="og:description" content="Drop in a bank CSV and get categorized spending in seconds. Nothing leaves your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://essa-shakeel.github.io/bank-csv-categorizer/">
+<meta property="og:image" content="https://essa-shakeel.github.io/bank-csv-categorizer/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://essa-shakeel.github.io/bank-csv-categorizer/assets/og.png">
+<meta name="theme-color" content="#15803d">
+<meta name="author" content="Essa Shakeel">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2315803d'/%3E%3Ctext x='16' y='22' font-size='17' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3E$%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://essa-shakeel.github.io/finance-100/">Finance 100</a>
+  <span class="tag">#6 · Budgeting & Cash Flow</span>
+  <a class="gh" href="https://github.com/Essa-Shakeel/bank-csv-categorizer">View source on GitHub</a>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Bank CSV Categorizer</h1>
+    <p class="lead">Drop in a bank CSV and get categorized spending in seconds. Nothing leaves your browser.</p>
+  </section>
+
+  <div class="grid">
+    <form id="inputs" class="card" autocomplete="off" onsubmit="return false">
+      <h2>Your statement</h2>
+      <p class="muted">Export a CSV from online banking and drop it here. The file is read in this browser and never uploaded.</p>
+      <label class="field"><span>Upload a CSV file</span><input type="file" id="file" accept=".csv,text/csv"></label>
+      <label class="field"><span>Or paste the CSV</span><textarea name="csv" rows="9" spellcheck="false">Date,Description,Amount
+2026-10-01,PAYROLL DEPOSIT MAPLE PINE DENTAL,2927.70
+2026-10-01,PREAUTH RENT PAYMENT,-1150.00
+2026-10-02,LOBLAWS #0412 WINDSOR,-143.27
+2026-10-03,SHELL C STORE 1142,-61.38
+2026-10-04,TIM HORTONS #2187,-4.85
+2026-10-05,"ROGERS WIRELESS, MISSISSAUGA",-96.45
+2026-10-07,METRO 0233 WINDSOR,-86.12
+2026-10-08,ENBRIDGE GAS,-79.60
+2026-10-15,INTERAC E-TRANSFER TO J SMITH,-60.00
+2026-10-17,HYDRO ONE NETWORKS,-141.86
+2026-10-18,PAYROLL DEPOSIT MAPLE PINE DENTAL,2927.70
+2026-11-02,LOBLAWS #0412 WINDSOR,-127.94
+2026-11-03,PREAUTH RENT PAYMENT,-1150.00
+2026-11-04,NETFLIX.COM,-18.99
+2026-11-05,SHELL C STORE 1142,-58.80
+2026-11-06,TIM HORTONS #2187,-6.12
+2026-11-07,SKIP THE DISHES,-52.46
+2026-11-09,FARM BOY 0031,-64.19
+2026-11-12,PRESTO *RELOAD,-40.00
+2026-11-14,UBER TRIP,-17.63
+2026-11-21,AMAZON.CA REFUND,23.49
+2026-11-25,BELL CANADA,-89.95
+2026-11-27,HYDRO ONE NETWORKS,-158.22</textarea></label>
+      <h3>Columns</h3>
+      <p class="muted">Detected from the header row. Change any of them if the bank names them differently. Set amount to None to use debit and credit instead.</p>
+      <div class="row">
+        <label class="field"><span>Date</span><select name="dateCol"></select></label>
+        <label class="field"><span>Description</span><select name="descCol"></select></label>
+        <label class="field"><span>Amount</span><select name="amountCol"></select></label>
+      </div>
+      <div class="row">
+        <label class="field"><span>Debit (money out)</span><select name="debitCol"></select></label>
+        <label class="field"><span>Credit (money in)</span><select name="creditCol"></select></label>
+      </div>
+      <h3>Keyword rules</h3>
+      <p class="muted">A rule matches when its keyword appears in the description, ignoring case. The first matching rule wins.</p>
+      <div id="rules"></div>
+      <div class="actions">
+        <button type="button" id="export" class="ghost">Export categorized CSV</button>
+      </div>
+    </form>
+    <section id="results" class="card" aria-live="polite">
+      <h2>Results</h2>
+      <div id="kpis" class="kpis"></div>
+      <p class="note" id="verdict"></p>
+      <h3>Spending by category</h3>
+      <div id="table"></div>
+      <h3>Spending by month</h3>
+      <div class="chart"><canvas id="chart" role="img" aria-label="Stacked bar chart of spending by category for each month"></canvas></div>
+      <h3>Uncategorized</h3>
+      <p class="muted">Add a keyword rule for any of these to sort it.</p>
+      <div id="uncat"></div>
+    </section>
+  </div>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <p>The header row names the columns. The date is the column called Date, the description is Description, Payee or Merchant, and the amount is Amount. A statement with separate Debit and Credit columns works too. Each row is read as money out: with a single amount column, negative numbers are spending if the file has any, otherwise every number is spending.</p>
+    <p>Refunds, payments and deposits are left out of the totals, so only money out is counted. Each spend goes to the first keyword rule whose keyword appears in the description, ignoring case. Anything that matches no rule is listed as uncategorized.</p>
+    <p>Each category total is the sum of its spends, and each month bar is the sum of that month's spends by category. Dates are read as <code>YYYY-MM-DD</code> or month first, <code>MM/DD/YYYY</code>. Rows with a date in another format still count in the totals but are left off the monthly chart.</p>
+    <p>Limits: the rules are simple keyword matches, so a merchant that appears under two names needs two rules. Figures come from your file alone, not from your account balance.</p>
+  </section>
+</main>
+<footer class="foot"><div class="wrap">
+  Built by <a href="https://www.essashakeel.com">Essa Shakeel</a> ·
+  <a href="https://github.com/Essa-Shakeel/bank-csv-categorizer">Source code (MIT)</a> ·
+  Part of <a href="https://essa-shakeel.github.io/finance-100/">Finance 100</a>, 100 free open-source money tools.<br>
+  Educational tool, not financial advice. Runs 100% in your browser: nothing you type is sent anywhere.
+</div></footer>
+</body>
+</html>

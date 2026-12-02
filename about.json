@@ -1,0 +1,12 @@
+{
+  "features": [
+    "Reads a bank CSV from a file upload or pasted text, with quoted commas handled",
+    "Detects the date, description and amount columns, with manual override",
+    "Works with a single signed amount column or separate debit and credit columns",
+    "Editable keyword rules, case-insensitive, first match wins",
+    "Totals by category, a stacked bar chart by month, and an uncategorized list",
+    "Exports the categorized spending to CSV. Files stay in your browser"
+  ],
+  "how": "Each row becomes a spend: `amount` when the file has negative spending, otherwise `debit - credit`. Only spends above zero are counted. Each spend takes the category of the first rule whose keyword is in its description, and is totalled by category and by `YYYY-MM`.",
+  "topics": ["bank-statement", "expense-categorizer", "budgeting", "personal-finance"]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "bank-csv-categorizer",
+  "version": "1.0.0",
+  "description": "Drop in a bank CSV and get categorized spending in seconds. Nothing leaves your browser.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Essa Shakeel (https://www.essashakeel.com)",
+  "homepage": "https://essa-shakeel.github.io/bank-csv-categorizer/",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "start": "npx --yes serve ."
+  }
+}
